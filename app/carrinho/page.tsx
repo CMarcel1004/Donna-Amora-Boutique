@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Trash2, Plus, Minus, ShoppingBag, ArrowRight, Tag, MapPin, Loader2 } from "lucide-react";
 import { useCarrinho } from "../../context/CarrinhoContext";
+import { useAuth } from "../../context/AuthContext";
 import { useState } from "react";
 
 type OpcaoFrete = {
@@ -15,6 +16,7 @@ type OpcaoFrete = {
 export default function Carrinho() {
   const router = useRouter();
   const { itens, removerItem, alterarQuantidade, totalItens, totalPreco } = useCarrinho();
+  const { usuario, abrirModal } = useAuth();
 
   const [cupom, setCupom] = useState("");
   const [cupomAplicado, setCupomAplicado] = useState(false);
@@ -66,7 +68,6 @@ export default function Carrinho() {
 
       setEnderecoEncontrado(`${data.localidade} - ${data.uf}`);
 
-      // Tabela de frete simulada por região
       const fretesPorRegiao: Record<string, OpcaoFrete[]> = {
         SP: [
           { tipo: "PAC", prazo: "3 a 5 dias úteis", valor: totalPreco >= 599 ? 0 : 19.90 },
@@ -101,14 +102,19 @@ export default function Carrinho() {
       setCepErro("Calcule o frete antes de finalizar.");
       return;
     }
-    // Salva dados do frete no sessionStorage para usar no checkout
+
+    // Se não estiver logada, abre o modal e interrompe o fluxo
+    if (!usuario) {
+      abrirModal();
+      return;
+    }
+
     sessionStorage.setItem("frete", JSON.stringify(freteSelecionado));
     sessionStorage.setItem("desconto", JSON.stringify(desconto));
     sessionStorage.setItem("cep", cep);
     router.push("/checkout");
   };
 
-  // Carrinho vazio
   if (itens.length === 0) {
     return (
       <main className="min-h-screen bg-[#FBF9F6]">
@@ -222,10 +228,7 @@ export default function Carrinho() {
               <input
                 type="text"
                 value={cep}
-                onChange={e => {
-                  setCep(e.target.value);
-                  setCepErro("");
-                }}
+                onChange={e => { setCep(e.target.value); setCepErro(""); }}
                 onKeyDown={e => e.key === "Enter" && calcularFrete()}
                 placeholder="00000-000"
                 maxLength={9}
@@ -329,14 +332,22 @@ export default function Carrinho() {
               </span>
             </div>
             <p className="text-[10px] text-[#9C8778]">ou 6x de R$ {(total / 6).toFixed(2).replace('.', ',')} sem juros</p>
+
             <button
               onClick={handleFinalizar}
               className="w-full bg-[#4A3B32] text-white text-[11px] uppercase tracking-[0.25em] py-4 flex items-center justify-center gap-2 hover:bg-[#7c3aed] transition-colors duration-300 mt-2"
             >
               Finalizar Compra <ArrowRight className="w-4 h-4" />
             </button>
+
+            {/* Mensagens de apoio abaixo do botão */}
             {!freteSelecionado && (
               <p className="text-[10px] text-center text-[#9C8778]">Calcule o frete para continuar</p>
+            )}
+            {freteSelecionado && !usuario && (
+              <p className="text-[10px] text-center text-[#9C8778]">
+                Você precisará fazer login para finalizar
+              </p>
             )}
           </div>
         </div>

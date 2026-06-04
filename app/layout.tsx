@@ -2,7 +2,9 @@ import type { Metadata } from "next";
 import { Geist, Geist_Mono, Cormorant_Garamond } from "next/font/google";
 import "./globals.css";
 import { CarrinhoProvider } from "@/context/CarrinhoContext";
+import { AuthProvider } from "@/context/AuthContext";
 import Header from "@/components/Header";
+import AuthModal from "@/components/AuthModal";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -38,8 +40,11 @@ export default function RootLayout({
     >
       <body className="min-h-full flex flex-col">
         <CarrinhoProvider>
-          <Header />
-          {children}
+          <AuthProvider>
+            <Header />
+            <AuthModal />
+            {children}
+          </AuthProvider>
         </CarrinhoProvider>
       </body>
     </html>
