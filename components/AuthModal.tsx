@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { X, Eye, EyeOff } from 'lucide-react';
-import { useAuth } from '../context/AuthContext';
+import { useAuth } from '../app/context/AuthContext';
 
 export default function AuthModal() {
   const { isModalAberto, fecharModal, login, cadastrar } = useAuth();

@@ -3,8 +3,8 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Trash2, Plus, Minus, ShoppingBag, ArrowRight, Tag, MapPin, Loader2 } from "lucide-react";
-import { useCarrinho } from "../../context/CarrinhoContext";
-import { useAuth } from "../../context/AuthContext";
+import { useCarrinho } from "../context/CarrinhoContext";
+import { useAuth } from "../context/AuthContext";
 import { useState } from "react";
 
 type OpcaoFrete = {

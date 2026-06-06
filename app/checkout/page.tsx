@@ -4,7 +4,8 @@ import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { Loader2, ArrowRight, ShieldCheck } from "lucide-react";
-import { useCarrinho } from "../../context/CarrinhoContext";
+import { useCarrinho } from '../context/CarrinhoContext';
+import { useAuth } from '../context/AuthContext';
 
 type OpcaoFrete = {
   tipo: string;
@@ -15,6 +16,7 @@ type OpcaoFrete = {
 export default function Checkout() {
   const router = useRouter();
   const { itens, totalPreco, limparCarrinho } = useCarrinho();
+  const { usuario } = useAuth();
 
   const [frete, setFrete] = useState<OpcaoFrete | null>(null);
   const [desconto, setDesconto] = useState(0);
@@ -37,6 +39,17 @@ export default function Checkout() {
     numero: "",
     complemento: "",
   });
+
+  // Preenche nome e email automaticamente se usuário estiver logado
+  useEffect(() => {
+    if (usuario) {
+      setForm(prev => ({
+        ...prev,
+        nome: `${usuario.nome} ${usuario.sobrenome}`.trim(),
+        email: usuario.email,
+      }));
+    }
+  }, [usuario]);
 
   useEffect(() => {
     if (itens.length === 0) {
@@ -157,6 +170,7 @@ export default function Checkout() {
   };
 
   const inputClass = "w-full border border-[#EAE5DD] px-3 py-2.5 text-sm text-[#4A3B32] outline-none focus:border-[#4A3B32] transition-colors placeholder:text-[#C4B5AA] font-light bg-white";
+  const inputReadonlyClass = "w-full border border-[#EAE5DD] px-3 py-2.5 text-sm text-[#9C8778] outline-none font-light bg-[#FBF9F6]";
   const labelClass = "text-[10px] uppercase tracking-[0.2em] text-[#9C8778] mb-1 block";
 
   return (
@@ -178,6 +192,11 @@ export default function Checkout() {
         <h1 className="font-serif text-3xl md:text-4xl text-[#4A3B32] font-light">
           Finalizar Compra
         </h1>
+        {usuario && (
+          <p className="text-sm text-[#9C8778] font-light mt-2">
+            Olá, <span className="text-[#7c3aed] font-medium">{usuario.nome}</span>! Seus dados foram preenchidos automaticamente.
+          </p>
+        )}
       </section>
 
       <section className="max-w-7xl mx-auto px-4 pb-20 flex flex-col lg:flex-row gap-10">
@@ -192,12 +211,32 @@ export default function Checkout() {
             </h2>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div className="md:col-span-2">
-                <label className={labelClass}>Nome completo *</label>
-                <input name="nome" value={form.nome} onChange={handleChange} placeholder="Sua nome completo" className={inputClass} />
+                <label className={labelClass}>
+                  Nome completo *
+                  {usuario && <span className="ml-2 text-[#7c3aed] normal-case tracking-normal">preenchido automaticamente</span>}
+                </label>
+                <input
+                  name="nome"
+                  value={form.nome}
+                  onChange={handleChange}
+                  placeholder="Seu nome completo"
+                  className={inputClass}
+                />
               </div>
               <div>
-                <label className={labelClass}>E-mail *</label>
-                <input name="email" type="email" value={form.email} onChange={handleChange} placeholder="seu@email.com" className={inputClass} />
+                <label className={labelClass}>
+                  E-mail *
+                  {usuario && <span className="ml-2 text-[#7c3aed] normal-case tracking-normal">preenchido automaticamente</span>}
+                </label>
+                <input
+                  name="email"
+                  type="email"
+                  value={form.email}
+                  onChange={handleChange}
+                  placeholder="seu@email.com"
+                  className={usuario ? inputReadonlyClass : inputClass}
+                  readOnly={!!usuario}
+                />
               </div>
               <div>
                 <label className={labelClass}>Telefone *</label>
@@ -230,15 +269,15 @@ export default function Checkout() {
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
                 <label className={labelClass}>CEP</label>
-                <input value={cep} readOnly className={`${inputClass} bg-[#FBF9F6] text-[#9C8778]`} />
+                <input value={cep} readOnly className={inputReadonlyClass} />
               </div>
               <div>
                 <label className={labelClass}>Cidade / UF</label>
-                <input value={`${endereco.cidade}${endereco.uf ? ` - ${endereco.uf}` : ""}`} readOnly className={`${inputClass} bg-[#FBF9F6] text-[#9C8778]`} />
+                <input value={`${endereco.cidade}${endereco.uf ? ` - ${endereco.uf}` : ""}`} readOnly className={inputReadonlyClass} />
               </div>
               <div className="md:col-span-2">
                 <label className={labelClass}>Logradouro</label>
-                <input value={endereco.logradouro} readOnly className={`${inputClass} bg-[#FBF9F6] text-[#9C8778]`} />
+                <input value={endereco.logradouro} readOnly className={inputReadonlyClass} />
               </div>
               <div>
                 <label className={labelClass}>Número *</label>
@@ -250,7 +289,7 @@ export default function Checkout() {
               </div>
               <div>
                 <label className={labelClass}>Bairro</label>
-                <input value={endereco.bairro} readOnly className={`${inputClass} bg-[#FBF9F6] text-[#9C8778]`} />
+                <input value={endereco.bairro} readOnly className={inputReadonlyClass} />
               </div>
             </div>
           </div>
@@ -269,7 +308,6 @@ export default function Checkout() {
               Resumo do Pedido
             </h2>
 
-            {/* Itens */}
             <div className="flex flex-col gap-3 max-h-48 overflow-y-auto pr-1">
               {itens.map((item, idx) => (
                 <div key={idx} className="flex gap-3 items-center">
